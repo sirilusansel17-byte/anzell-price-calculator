@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101418">
+<meta name="description" content="ANZELL Price Calculator untuk proyeksi harga XAUUSD berbasis HH dan LH.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
+<title>ANZELL Price Calculator</title>
+<style>
+:root{color-scheme:dark;--bg:#101418;--panel:#1b2229;--muted:#9aa6b2;--line:#303a44;--green:#36d68a;--red:#ff6474}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fa;font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:520px;margin:auto;padding:22px 16px 36px}header{padding:12px 2px 22px}
+header small{color:var(--green);font-weight:800;letter-spacing:1.5px}h1{font-size:26px;margin:6px 0 4px}header p,.hint{color:var(--muted);font-size:13px;margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.label{display:block;color:#c7d0d8;font-size:14px;font-weight:650;margin:0 0 9px}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:13px;font-weight:700}
+.mode{background:#2a333c;color:#cbd4dc}.mode.active.sell{background:var(--red);color:#19090c}.mode.active.buy{background:var(--green);color:#06170f}
+input{width:100%;background:#11171c;border:1px solid #46515d;border-radius:12px;padding:15px;color:white;font-size:20px;outline:none}
+input:focus{border-color:var(--green)}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.step{background:#2a333c;color:#d6dee5;padding:11px 4px;font-size:14px}.step.active{outline:2px solid var(--green);background:#203b31;color:#fff}
+.result{background:#11171c;border-radius:14px;padding:17px;margin-top:14px}.result .eyebrow{font-size:12px;color:var(--muted);letter-spacing:1px}
+.value{font-size:clamp(27px,8vw,38px);font-weight:800;letter-spacing:-1px;overflow-wrap:anywhere;margin:7px 0}
+.value.sell{color:var(--red)}.value.buy{color:var(--green)}.tag{font-size:13px;font-weight:750}
+.formula{font-size:13px;color:var(--muted);margin-top:8px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+.primary{background:var(--green);color:#06170f}.secondary{background:#303a44;color:#f4f7fa}
+.note{font-size:12px;line-height:1.5;color:var(--muted);padding:0 3px}footer{text-align:center;color:#788590;font-size:12px;padding:18px 0}
+</style>
+</head>
+<body><main>
+<header><small>ANZELL · XAUUSD</small><h1>Price Calculator</h1><p>Kalkulator proyeksi harga berbasis HH dan LH</p></header>
+<section class="card">
+<label class="label">Pilih jenis setup</label>
+<div class="switch"><button id="sell" class="mode active sell" type="button">SELL · HH</button><button id="buy" class="mode" type="button">BUY · LH</button></div>
+<div style="height:20px"></div><label class="label" for="price">Harga struktur (HH / LH)</label>
+<input id="price" type="number" inputmode="decimal" step="any" placeholder="Contoh: 3307" value="3307">
+<div style="height:20px"></div><label class="label">Nilai kalkulasi</label>
+<div class="steps"><button class="step active" data-step="0.125">0,125</button><button class="step" data-step="0.25">0,250</button><button class="step" data-step="0.375">0,375</button><button class="step" data-step="0.5">0,500</button></div>
+<div class="result" aria-live="polite"><div class="eyebrow">HASIL PROYEKSI MATEMATIS</div><div id="output" class="value sell">3,321.392</div><div id="tag" class="tag">SELL LIMIT · HH</div><div id="formula" class="formula">(√3307 + 0,125)²</div></div>
+<div class="actions"><button id="copy" class="primary" type="button">Salin hasil</button><button id="reset" class="secondary" type="button">Reset</button></div>
+</section>
+<p class="note">Rumus sesuai contoh yang dicocokkan: HH → (√HH + nilai)² untuk kandidat SELL; LH → (√LH − nilai)² untuk kandidat BUY. Hasil adalah level matematis, bukan jaminan pembalikan atau sinyal trading.</p>
+<footer>ANZELL Price Calculator · PWA 1.0</footer>
+</main>
+<script>
+let mode='SELL',step=0.125;const price=document.getElementById('price'),output=document.getElementById('output'),formula=document.getElementById('formula'),tag=document.getElementById('tag');
+function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})}
+function calculate(){const p=Number(price.value);if(!price.value.trim()||!Number.isFinite(p)||p<=0){output.textContent='Masukkan harga valid';output.className='value '+(mode==='SELL'?'sell':'buy');tag.textContent='';formula.textContent='';return}
+const adjusted=Math.sqrt(p)+(mode==='SELL'?step:-step);if(adjusted<=0){output.textContent='Nilai tidak valid';return}
+output.textContent=fmt(adjusted*adjusted);output.className='value '+(mode==='SELL'?'sell':'buy');tag.textContent=mode==='SELL'?'SELL LIMIT · HH':'BUY LIMIT · LH';formula.textContent='(√'+p+' '+(mode==='SELL'?'+':'−')+' '+step.toString().replace('.',',')+')²'}
+function setMode(next){mode=next;document.getElementById('sell').className='mode'+(mode==='SELL'?' active sell':'');document.getElementById('buy').className='mode'+(mode==='BUY'?' active buy':'');calculate()}
+document.getElementById('sell').onclick=()=>setMode('SELL');document.getElementById('buy').onclick=()=>setMode('BUY');
+document.querySelectorAll('.step').forEach(b=>b.onclick=()=>{step=Number(b.dataset.step);document.querySelectorAll('.step').forEach(x=>x.classList.toggle('active',x===b));calculate()});
+price.oninput=calculate;document.getElementById('copy').onclick=async()=>{if(!output.textContent.includes(',')&&!/\d/.test(output.textContent))return;try{await navigator.clipboard.writeText(output.textContent);document.getElementById('copy').textContent='Tersalin ✓'}catch(e){document.getElementById('copy').textContent='Salin tidak tersedia'}setTimeout(()=>document.getElementById('copy').textContent='Salin hasil',1500)};
+document.getElementById('reset').onclick=()=>{price.value='';step=.125;setMode('SELL');document.querySelectorAll('.step').forEach(b=>b.classList.toggle('active',b.dataset.step==='0.125'));calculate();price.focus()};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));calculate();
+</script></body></html>
